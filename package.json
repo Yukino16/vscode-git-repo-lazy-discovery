@@ -1,0 +1,45 @@
+{
+  "name": "vscode-git-repo-lazy-discovery",
+  "displayName": "Git Repo Lazy Discovery",
+  "description": "Lazily open a Git repository for the currently opened file.",
+  "version": "0.0.1",
+  "publisher": "Yukino",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.js",
+  "categories": [
+    "SCM Providers"
+  ],
+  "keywords": [
+    "git",
+    "scm",
+    "repository",
+    "lazy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitRepoLazyDiscovery.scanCurrentFile",
+        "title": "Git Repo Lazy Discovery: Scan Current File"
+      }
+    ],
+    "configuration": {
+      "title": "Git Repo Lazy Discovery",
+      "properties": {
+        "gitRepoLazyDiscovery.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable lazy Git repository discovery for opened files."
+        }
+      }
+    }
+  }
+}
