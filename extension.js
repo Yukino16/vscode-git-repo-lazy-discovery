@@ -13,12 +13,30 @@ function activate(context) {
     return vscode.workspace.getConfiguration("gitRepoLazyDiscovery");
   }
 
-  function enabled() {
-    return config().get("enabled", true);
-  }
-
   function trace(message) {
     output.appendLine(message);
+  }
+
+  function getBlacklistPatterns(configuration) {
+    const entries = configuration.get("blacklist", []);
+    const patterns = [];
+    for (const entry of Array.isArray(entries) ? entries : []) {
+      if (typeof entry !== "string" || entry.length === 0) {
+        continue;
+      }
+
+      try {
+        patterns.push(new RegExp(entry));
+      } catch (error) {
+        trace(`Invalid blacklist pattern ${JSON.stringify(entry)}: ${String(error)}`);
+      }
+    }
+    return patterns;
+  }
+
+  function matchesBlacklist(targetPath, patterns) {
+    const normalizedPath = targetPath.split(path.sep).join("/");
+    return patterns.some((pattern) => pattern.test(normalizedPath));
   }
 
   async function normalizeFsPath(targetPath) {
@@ -107,19 +125,31 @@ function activate(context) {
   }
 
   async function openRepositoryForDocument(document, source) {
-    if (!enabled()) {
-      return;
-    }
-
     if (!document || document.uri.scheme !== "file") {
       return;
     }
 
+    const configuration = config();
+    if (!configuration.get("enabled", true)) {
+      return;
+    }
+
     const filePath = document.uri.fsPath;
+    const blacklist = getBlacklistPatterns(configuration);
+    if (matchesBlacklist(filePath, blacklist)) {
+      trace(`[${source}] File matched blacklist: ${filePath}`);
+      return;
+    }
+
     const repoRoot = await gitRevParseTopLevel(filePath);
 
     if (!repoRoot) {
       trace(`[${source}] No repository for ${filePath}`);
+      return;
+    }
+
+    if (matchesBlacklist(repoRoot, blacklist)) {
+      trace(`[${source}] Repository matched blacklist: ${repoRoot}`);
       return;
     }
 

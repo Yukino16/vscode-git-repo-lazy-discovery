@@ -2,7 +2,7 @@
   "name": "vscode-git-repo-lazy-discovery",
   "displayName": "Git Repo Lazy Discovery",
   "description": "Lazily open a Git repository for the currently opened file.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "Yukino",
   "license": "MIT",
   "engines": {
@@ -38,6 +38,15 @@
           "type": "boolean",
           "default": true,
           "description": "Enable lazy Git repository discovery for opened files."
+        },
+        "gitRepoLazyDiscovery.blacklist": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": [],
+          "description": "Skip opening Git repositories when a JavaScript regular expression matches the absolute file path or repository root. Path separators are normalized to /."
         }
       }
     }
